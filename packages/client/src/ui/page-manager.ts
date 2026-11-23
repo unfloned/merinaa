@@ -124,36 +124,24 @@ export const closePage = hidePage;
 // Internal: control-lock thread
 // ============================================================
 
-const controlLockActive = new Map<number, boolean>();
+const DISABLED_MOVEMENT_CONTROLS = [30, 31, 21, 22, 23, 24, 25, 32, 33, 34, 35, 44, 47];
+const DISABLED_CAMERA_CONTROLS = [1, 2, 239, 240];
 
 function startControlLock(options: PageOptions): number | null {
     if (!options.disableMovement && !options.disableCamera) return null;
 
-    const id = Date.now();
-    controlLockActive.set(id, true);
-
-    setTick(() => {
-        if (!controlLockActive.get(id)) return;
-
+    return setTick(() => {
         if (options.disableMovement) {
-            const moveControls = [30, 31, 21, 22, 23, 24, 25, 32, 33, 34, 35, 44, 47];
-            for (const c of moveControls) DisableControlAction(0, c, true);
+            for (const control of DISABLED_MOVEMENT_CONTROLS) DisableControlAction(0, control, true);
         }
-
         if (options.disableCamera) {
-            DisableControlAction(0, 1, true);
-            DisableControlAction(0, 2, true);
-            DisableControlAction(0, 239, true);
-            DisableControlAction(0, 240, true);
+            for (const control of DISABLED_CAMERA_CONTROLS) DisableControlAction(0, control, true);
         }
     });
-
-    return id;
 }
 
-function stopControlLock(id: number): void {
-    controlLockActive.set(id, false);
-    setTimeout(() => controlLockActive.delete(id), 100);
+function stopControlLock(tickId: number): void {
+    clearTick(tickId);
 }
 
 // ============================================================
