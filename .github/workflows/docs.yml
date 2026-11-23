@@ -14,11 +14,11 @@ jobs:
         steps:
             - uses: actions/checkout@v7
 
-            - uses: retypeapp/action-build@v3
+            - uses: retypeapp/action-build@v4
               with:
                   config: docs
 
-            - uses: actions/upload-artifact@v4
+            - uses: actions/upload-artifact@v7
               with:
                   name: retype-site
                   path: .retype
